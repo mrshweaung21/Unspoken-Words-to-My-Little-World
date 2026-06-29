@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>မိသားစု</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #1a1a1f;
+      --surface:  #24242c;
+      --card:     #2c2c38;
+      --gold:     #c9a84c;
+      --gold-lt:  #e8c97a;
+      --text:     #e8e4dc;
+      --muted:    #8a8690;
+      --border:   #38383f;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      text-align: center;
+      padding: 60px 24px 40px;
+      border-bottom: 1px solid var(--border);
+    }
+    header .label {
+      font-size: 11px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 16px;
+    }
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 6vw, 3.6rem);
+      font-weight: 400;
+      color: var(--text);
+      line-height: 1.15;
+    }
+    header p {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 300;
+    }
+
+    /* ── GRID ── */
+    .grid-section {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 56px 24px 80px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 20px;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--gold);
+      box-shadow: 0 8px 32px rgba(201,168,76,0.15);
+    }
+    .card-photo {
+      width: 100%;
+      aspect-ratio: 1;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block; 
+    }
+    .card-photo .placeholder-icon {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-photo .placeholder-icon svg {
+      opacity: 0.25;
+    }
+    .card-photo .placeholder-icon span {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+    .card-name {
+      padding: 16px 14px 18px;
+      text-align: center;
+    }
+    .card-name h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      font-weight: 400;
+      color: var(--text);
+    }
+    .card-name .view-hint {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--gold);
+      letter-spacing: 1px;
+    }
+
+    /* ── MODAL OVERLAY ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10,10,14,0.88);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      backdrop-filter: blur(4px);
+    }
+    .modal-overlay.active {
+      display: flex;
+    }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 560px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      animation: fadeUp 0.25s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity:0; transform: translateY(16px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+    .modal-close {
+      position: absolute;
+      top: 16px; right: 18px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 22px;
+      cursor: pointer;
+      line-height: 1;
+      transition: color 0.15s;
+    }
+    .modal-close:hover { color: var(--text); }
+
+    .modal-photo {
+      width: 100%;
+      aspect-ratio: 4/3;
+      background: var(--card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px 16px 0 0;
+      overflow: hidden;
+    }
+    .modal-photo img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+    .modal-photo .ph {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+    }
+    .modal-photo .ph svg { opacity: 0.2; }
+    .modal-photo .ph span { font-size: 12px; letter-spacing: 1px; }
+
+    .modal-body {
+      padding: 28px 28px 36px;
+    }
+    .modal-body .modal-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.7rem;
+      font-weight: 400;
+      color: var(--gold-lt);
+      margin-bottom: 20px;
+    }
+    .modal-body .letter {
+      font-size: 14.5px;
+      line-height: 1.85;
+      color: #ccc8c0;
+      white-space: pre-wrap;
+      font-weight: 300;
+    }
+    .modal-divider {
+      width: 40px;
+      height: 1px;
+      background: var(--gold);
+      margin: 16px 0;
+      opacity: 0.5;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 32px 24px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+
+    @media (max-width: 480px) {
+      .grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+      .modal-body { padding: 20px 20px 28px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="label">ဘဝရဲ့ အခြေခံအုတ်မြစ်များသို</div>
+  <h1>မေတ္တာရိပ်မြုံသို ပေးစာများ</h1>
+  <p>တစ်ယောက်စီကို နှိပ်ပြီး သူတို့ကို ရေးထားတဲ့ စာများကို ဖတ်ပါ</p>
+</header>
+
+<section class="grid-section">
+  <div class="grid" id="familyGrid"></div>
+</section>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div class="modal-photo" id="modalPhoto">
+      <img id="modalImg" src="" alt=""/>
+      <div class="ph" id="modalPhPlaceholder">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+          <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+        </svg>
+        <span>PHOTO</span>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-name" id="modalName"></div>
+      <div class="modal-divider"></div>
+      <div class="letter" id="modalLetter"></div>
+    </div>
+  </div>
+</div>
+
+<footer>ကျွန်တော့်ရဲ့ ကမ္ဘာငယ်လေးဆီသို &nbsp;·&nbsp; မပြောဖြစ်ခဲ့တဲ့ ရင်တွင်းစကားလုံးများ</footer>
+
+<script>
+  // ══════════════════════════════════════════════════
+  //  FAMILY DATA  — ဒီနေရာမှာ photo path နဲ့ letter ထည့်
+  // ══════════════════════════════════════════════════
+  const family = [
+    {
+      name: "ဖွားမိ",
+      photo: "D:\Family/PhwarMi.jpg",   // ← ဓာတ်ပုံ path ထည့် ဥပမာ "photos/phwarmi.jpg"
+      letter: `
+ဒီစာတွေရေးမိဖိုအတွက်မြစ်ဖျားခံရာဆိုတော့ ရှေ့ဆုံးကပဲစရေးလိုက်ပါတယ်။ ပြောချင်တဲ့စကားတွေရှိပေမယ့် ပြောလိုမရနိုင်တော့တဲ့အခြေအနေရောက်မှ မပြောဖြစ်လိုက်ရလေခြင်းဆိုတဲ့ နောင်တတွေနဲ့ ကျန်ခဲ့ရတာကို အရသာသိသွားစေခဲ့တဲ့အဖွား။ အရင်ကဘယ်သူပဲဆုံးဆုံး တစ်နေ့လူတိုင်းသေမှာပဲဆိုတဲ့ စိတ်နဲ့အားပေးစကားတွေပြောပေးဖူးခဲ့ပေမယ့် အဖွားဆုံးတဲ့အချိန်မှာတော့ ဘယ်လိုမှဖြေဆည်လိုမရနိုင်ခဲ့ဘူး။ အဖွားဇာပနမှာ အဖွားပုံကိုကိုင်ပြီး ရှေ့ဆုံးကထွက်လာရမှာက သားဖြစ်ရမှာလေ။ ဒါပေမယ့်နောက်ဆုံးချိန်မှာ အနားမှာမရှိနိုင်ခဲ့ ဘာမှလည်းအဖွားအတွက်ကြီးကြီးမားမားလုပ်ပေးခဲ့ရတယ်လိုမရှိခဲ့ဘူးဗျာ။ ဖွားမိလုပ်ပေးခဲ့တဲ့ ဝက်သားလုံးကြော်အရမ်းသတိရမိတာပဲ။ နောင်တအဖြစ်မိဆုံးကတော့ ငယ်ငယ်ကအိမ်မှာစားဖို မကြိုက်တာတွေပဲဖြစ်နေခဲ့ရင် ဗီရိုထဲကနေ ပိုက်ဆံလေးကျစ်ပြီး လက်ထဲလာလာထိုးထည့်ပေးပြီး သွားဝယ်စားဆိုပြီး လာလာပေးခဲ့ပေမယ့် ဘာတန်ဖိုးမှနားမလည်ပဲ အော်ရင်ပြန်စိတ်ဆိုးဖိုလောက်ပဲ သိခဲ့ဖူးတယ်။ ၈ လွှာအိမ်ကိစ္စတွေဖြစ်လာတဲ့အခါမှာ အဖွားနှစ်ယောက်ရဲ့တန်ဖိုး မေတ္တာတွေကအပြတ်အသတ်ပဲဆိုတာနားလည်လိုက်ရတဲ့အခါမှာ အဖွားကအနားမှာမရှိတော့ဘူး။ တရားတွေနာဖို လိမ္မာရေးကြားရှိဖိုအမြဲသွန်သင်ဆုံးမခဲ့တာ နားငြီးတယ်လိုခံစားခဲ့ရပေမယ့် အဲ့ဒီအကျိုးတွေဆက်တွေကြောင့်ပဲ ဘယ်နေရာမှာဘယ်သူနဲ့ဖြစ်ဖြစ် အဆင်ပြေပြေနေတတ်သွားခဲ့ရတယ်။ အဖွားကျေးဇူးတွေနားလည်သွားချိန်မှာ အဖွားအတွက်လုပ်ပေးလိုရတာ ဘာမှမရှိတော့ဘူး။ အဖွားအတွက်ရည်စူးပြီး ကောင်းမှုတွေလုပ်ပေးလိုရတယ်ဆိုပေမယ့် အဲ့မမြင်ရတဲ့အရာတွေထပ် မြင်ရတဲ့ကျေးဇူးဆပ်ခွင့်မျိုးလိုချင်မိတာ။ အဖွားက “ငါသေရတော့မှာ” လို ခဏခဏပြောခဲ့ဖူးချိန်မှာ ဟာသကြီးလို ထင်ခဲ့မိပြီး လှောင်မိခဲ့တာတွေ ရိုင်းပြမိတာတွေအတွက် တောင်းပန်ကန်တော့ရင်းနဲ့ပဲ ရောက်ရာအရပ်ကနေ သာဓု ခေါ်နိုင်အောင် ဘုရားရှိခိုးတိုင်းအမြဲအမျှထည့်ဝေပေးနေပါမယ်။ ချစ်တယ် ဖွားမိ။`
+    },
+    {
+      name: "ဖိုးဖိုးကြီး",
+      photo: "D:\Family/Phoe.jpg",
+      letter: `
+တစ်အိမ်လုံးမှာ အနေအစိမ်းဆုံးဘယ်သူလဲကြည့်လိုက်ရင် ဖိုးဖိုးကြီးပဲဖြစ်နေခဲ့တယ်။ ဖက်လဲတကင်းနေဖိုသာသာ ညောင်းတဲ့အခါ ခြေထောက်ထိုးပေးဖိုပဲသိခဲ့မိပါတယ်။ ဖိုးဖိုးကြီးနဲ့သားပြန်တွေ့ရတော့ပါ့မလား သေချာမသိနိုင်လို နိုင်ငံခြားထွက်ခါနီးမှာ ဖိုးဖိုးကြီးနဲ့ဓာတ်ပုံလေးရှိနေအောင်လို ရိုက်ခဲ့မိတာကတော့ ဖိုးဖိုးကြီးနဲ့ပတ်သက်ရင် ကိုယ့်ကိုကိုယ် အကျေနပ်ဆုံးပဲ။ ဖိုးဖိုးကြီးကို ကပ်စေးနဲလို ငတ်ကြီးကျလိုဆိုပြီး အမြဲမထိမဲ့မြင်ပြုခဲ့မိတာတွေအတွက် သားတောင်းပန်ပါတယ်။ အဖိုးသက်ရှိထင်ရှားရှိနေတုန်းမှာ နောက်ဘဝကိုယ့်အတွက်ပါမယ့် ဘုရားတရားပဲလုပ်စေချင်ပြီ။ ဖိုးဖိုးကြီးနဲ့ပတ်သက်ပြီးတော့ လုံးဝမေ့လိုမရနိုင်တဲ့ စော်ကားမှုတစ်ခုရှိခဲ့ဖူးတယ်။ ဖိုးဖိုးကြီးမှတ်မိလား မမှတ်မိမလားတော့မသိပေမယ့် သားစိတ်ထဲမှာ အဲ့ဒါကိုလုပ်ပြီးပြီးချင်း အချိန်မှာတည်းက မှားမှန်းသိခဲ့တယ်။ ဒါပေမယ့် တစ်ခါမှ အဲ့ဒါနဲ့ပတ်သက်ပြီးဖိုးဖိုးကြီးကိုဝန်ချမတောင်းပန်ကန်တော့ခဲ့မိဘူး။ အဲ့တုန်းက လင်းစဒေါင်းအိမ်မှာ ကြက်သားကျန်တဲ့ဟင်းကိုရှေ့ရက်ကဟင်းမိုလို မစားချင်ဘူးလုပ်နေတုန်းမှာ ဖိုးဖိုးကြီးကဝင်ပြောလို ဒေါသထွက်ခဲ့မိတယ်။ “နင်မစားရင် ငါစားမယ်” ဆိုပြီး ယူမယ်အလုပ်မှာ ဖိုးဖိုးကြီးကျွေးမယ့်အစား ခွေးပဲကျွေးမယ်ဆိုပြီး အိမ်ရှေ့ထွက်ပြီး လမ်းဘေးခွေးကိုသွန်ပေးခဲ့လိုက်မိတယ်။ သားတကယ်တောင်းပန်ပါတယ်နော် သားမှားသွားပါတယ်။ ဖွားမိနဲ့ယှဉ်တဲ့အခါ ဖိုးဖိုးကြီးကအမြဲနောက်ရောက်နေပေမယ့် အမြဲအဲ့နောက်ကနေပဲ ပြုံးစိစိလေးနေခဲ့တာ သားသာ အဖိုးနေရာရောက်လာတဲ့အချိန် အဲ့လိုတွေဖြစ်ခဲ့လည်း သားလည်းသည်းခံတတ်အောင် အများကြီးရင့်ကျက်ဖိုတွေလုပ်ရဦးမယ်။ အသက်ရှည်ရှည်လေးရှိနေပေးပါဦးနော် သားတိုအပြင်မှာပြန်ဆုံကြချင်သေးတယ်။ ညောင်းတဲ့အခါတိုင်း ဖိုးဖိုးကြီးနှိပ်ပေးခဲ့တာတွေ ပိုသတိရမိတယ်။ သားလည်း ဖိုးဖိုးကြီးကို ပြန်နှိပ်ပေးချင်သေးတယ်။ အဲ့အချိန်တွေထိရောက်အောင် ကျန်းကျန်းမာမာနေပေးပါနော်။ ချစ်တယ် ဖိုးဖိုးကြီး။`
+    },
+    {
+      name: "ဘဘ",
+      photo: "D:\Family/BaBa.jpg",
+      letter: `-
+ဘဘကလည်း မိသားစုဝင်တွေထဲကမိုလို ဖယ်ထားလိုတော့မရဘူးပေါ့နော်။ အတူတူအမြဲမနေတော့ အမှတ်တရတွေ အရမ်းကြီးမများပေမယ့် သားသတိရတာလေးတွေ ပြန်ဆွဲထုတ်ပြီး မပြောလိုက်ခဲ့လိုက်ရတဲ့စကားတွေပြောမယ်နော်။ ငယ်ငယ်က ဘဘ သွားနဲ့ခေါင်းကိုခေါက်တုန်းက တကယ်နာတယ် သိလား။ ဘဘနဲ့ပတ်သက်တဲ့အမှတ်ရဆုံးကတော့ ၇ တန်း ကျောင်းစုံညီပွဲမှာ ကျောင်းလိုက်ပိုတုန်းက သူငယ်ချင်းတွေက ဘဘရုပ်ကကြောက်စရာကြီး ရုပ်ဆိုးတယ် ဆိုပြီးဝိုင်းပြောကြတုန်းကလေ သား ကလေးဆိုတော့ ရှက်တဲ့စိတ်နဲ့ ဘယ်သူလဲမေးတဲ့အခါ ငါ့အဘလို ပြောမထွက်ခဲ့ဘူး။ အိမ်နားကဦးလေးကြီး လမ်းကြုံလိုလိုက်ပိုတာဆိုပြီးပဲ သူငယ်ချင်းတွေကိုလိမ်ပြီး နောက်နေ့တွေ ဘယ်တော့မှ ဘဘကိုကျောင်းလိုက်မပိုခိုင်းစေချင်တော့ဘူး။ ဒါပေမယ့် အခုချိန်မှာတော့ ဘယ်သူဘာပြောပြော ဘဘ က ဘဘ ပါပဲ။ ဘယ်သူမေးလာလာ ငါ့အဘဆိုပြီး ပြောရမှာမရှက်တော့ဘူး။ ရှက်ရအောင်လည်း ဘဘမှာ ကိုယ်ကျင့်တရားမကောင်းပြီး တခြားလူတွေအပေါ်သက်ရောက်တဲ့ဆိုးကျိုးမှမရှိခဲ့ဖူးတာ။ ဘဘလည်း နေကောင်းကျန်းမာအောင်နေနော်။ မိန်းမနဲ့လည်း သွားချင်တာတွေ သွားစား။ ဝက်သားအရမ်းကြိုက်တဲ့ ဘဘ အိမ်လာရင် ဝက်သားပဲချက်တတ်ကြလို ငယ်ငယ်က မုန်းတယ် လိုတော့မဟုတ်ပေမယ့် ဘဘကိုချစ်တယ်လိုတော့ မဖြစ်ခဲ့ဖူးဘူး။ ဒါပေမယ့် အခုတော့ သားလည်းဝက်သားဆို တော်တော်ကြိုက်တတ်လာပြီ။ ဘဘနဲ့အတူတူ ဝက်သားဟင်းလက်ဆုံစားချင်သေးတယ်။ ဖြစ်ချင်တဲ့ဆန္ဒက ပြည့်မလား မပြည့်နိုင်မလားမသိပေမယ့် သားသတိရတဲ့လူတွေ မိသားစုလိုသတ်မှတ်တဲ့ထဲမှာ ဘဘလည်း အမြဲပါတယ်နော်။ ချစ်တယ် ဘဘ။`
+    },
+    {
+      name: "ဦးစံ",
+      photo: "",
+      letter: `ဦးစံ၊
+
+ဒီနေရာမှာ ဦးစံကို ပြောချင်တဲ့ စကားလေးတွေ ရေးထားပါတယ်...`
+    },
+    {
+      name: "ကျော်ကြီး",
+      photo: "D:\Family/Kyaw.jpg",
+      letter: `ကျော်ကြီး၊
+
+ဒီနေရာမှာ ကျော်ကြီးကို ပြောချင်တဲ့ စကားလေးတွေ ရေးထားပါတယ်...`
+    },
+    {
+      name: "အန်တီချစ်",
+      photo: "D:\Family/Chit.jpg",
+      letter: `အန်တီချစ်၊
+
+ဒီနေရာမှာ အန်တီချစ်ကို ပြောချင်တဲ့ စကားလေးတွေ ရေးထားပါတယ်...`
+    },
+    {
+      name: "မီးမီး",
+      photo: "D:\Family/MeeMee.jpg",
+      letter: `မီးမီး၊
+
+ဒီနေရာမှာ မီးမီးကို ပြောချင်တဲ့ စကားလေးတွေ ရေးထားပါတယ်...`
+    },
+    {
+      name: "ဖေဖေ",
+      photo: "D:\Family/Dad.jpg",
+      letter: `ဖေဖေ၊
+
+ဒီနေရာမှာ ဖေဖေကို ပြောချင်တဲ့ စကားလေးတွေ ရေးထားပါတယ်...`
+    },
+    {
+      name: "မေမေ",
+      photo: "D:\Family/Mom.jpg",
+      letter: `မေမေ၊
+
+ဒီနေရာမှာ မေမေကို ပြောချင်တဲ့ စကားလေးတွေ ရေးထားပါတယ်...`
+    },
+  ];
+
+  // ══════════════════════════════════════════════════
+  //  BUILD GRID
+  // ══════════════════════════════════════════════════
+  const grid = document.getElementById('familyGrid');
+
+  family.forEach((person, i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-photo">
+        ${person.photo
+          ? `<img src="${person.photo}" alt="${person.name}"/>`
+          : `<div class="placeholder-icon">
+               <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2">
+                 <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+               </svg>
+               <span>PHOTO</span>
+             </div>`
+        }
+      </div>
+      <div class="card-name">
+        <h3>${person.name}</h3>
+        <div class="view-hint">စာဖတ်ရန် →</div>
+      </div>
+    `;
+    card.addEventListener('click', () => openModal(i));
+    grid.appendChild(card);
+  });
+
+  // ══════════════════════════════════════════════════
+  //  MODAL
+  // ══════════════════════════════════════════════════
+  const overlay   = document.getElementById('modalOverlay');
+  const modalName = document.getElementById('modalName');
+  const modalLetter = document.getElementById('modalLetter');
+  const modalImg  = document.getElementById('modalImg');
+  const modalPhPl = document.getElementById('modalPhPlaceholder');
+
+  function openModal(i) {
+    const p = family[i];
+    modalName.textContent   = p.name;
+    modalLetter.textContent = p.letter;
+    if (p.photo) {
+      modalImg.src = p.photo;
+      modalImg.style.display = 'block';
+      modalPhPl.style.display = 'none';
+    } else {
+      modalImg.style.display = 'none';
+      modalPhPl.style.display = 'flex';
+    }
+    overlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    overlay.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
